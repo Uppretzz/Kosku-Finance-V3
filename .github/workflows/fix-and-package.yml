@@ -1,0 +1,158 @@
+name: Fix KosKu Source and Package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# This workflow prepares a corrected source archive. It does not push to the repo.
+env:
+  FLUTTER_VERSION: '3.50.1'
+
+jobs:
+  fix:
+    name: Migrate, fix, analyze, test, and package source
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install existing dependencies
+        run: flutter pub get
+
+      # Flutter 3.50 formally deprecates the in-SDK Material library.
+      # Add its standalone package before applying the official migration.
+      - name: Add standalone Material package
+        run: flutter pub add material_ui
+
+      - name: Migrate Material imports
+        run: dart fix --apply --code=migrate_design_widgets
+
+      # Handles the reported lint fixes: braces, imports, underscores,
+      # null-aware collection elements, and unnecessary interpolation braces.
+      - name: Apply Dart analyzer fixes
+        run: dart fix --apply
+
+      # Keep the calendar's selected-day totals visible instead of deleting
+      # the currently unused dayIncome/dayExpense calculations.
+      - name: Restore selected-day calendar totals
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('lib/ui/screens.dart')
+          source = path.read_text(encoding='utf-8')
+          old = """            SectionHeading(DateFormat('EEEE, d MMMM', 'id_ID').format(_selected)),
+                      const SizedBox(height: 9),
+                      Expanded(child: dayItems.isEmpty"""
+          new = """            SectionHeading(DateFormat('EEEE, d MMMM', 'id_ID').format(_selected)),
+                      const SizedBox(height: 9),
+                      GlassSurface(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Pemasukan hari ini', style: Theme.of(context).textTheme.bodySmall),
+                                  const SizedBox(height: 4),
+                                  Text(Money.format(dayIncome), style: const TextStyle(color: incomeGreen, fontWeight: FontWeight.w900)),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Pengeluaran hari ini', style: Theme.of(context).textTheme.bodySmall),
+                                  const SizedBox(height: 4),
+                                  Text(Money.format(dayExpense), style: const TextStyle(color: expenseRed, fontWeight: FontWeight.w900)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                      Expanded(child: dayItems.isEmpty"""
+          if old not in source:
+              raise SystemExit('Calendar insertion point not found; refusing to create an incomplete source archive.')
+          path.write_text(source.replace(old, new, 1), encoding='utf-8')
+          PY
+
+      - name: Re-run automatic Dart fixes and format
+        run: |
+          dart fix --apply
+          dart format lib test
+
+      # The repository's only branch is master. The existing build workflow
+      # currently watches main, so change it in the packaged source archive.
+      - name: Fix build workflow branch trigger
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('.github/workflows/build-apk.yml')
+          text = path.read_text(encoding='utf-8')
+          old = '    branches: [main]'
+          new = '    branches: [master]'
+          if old in text:
+              path.write_text(text.replace(old, new, 1), encoding='utf-8')
+          elif new not in text:
+              raise SystemExit('Could not find the expected branch trigger in build-apk.yml')
+          PY
+
+      # Create the source artifact before analysis so it is still downloadable
+      # if a new analyzer finding or test failure appears.
+      - name: Package fixed source
+        shell: bash
+        run: |
+          zip -qr "$RUNNER_TEMP/KosKu-Finance-Fixed-Source.zip" . \
+            -x '.git/*' '.dart_tool/*' 'build/*' '.idea/*' '.vscode/*' \
+               'android/.gradle/*' 'android/local.properties' \
+               '.flutter-plugins' '.flutter-plugins-dependencies'
+          unzip -t "$RUNNER_TEMP/KosKu-Finance-Fixed-Source.zip"
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload corrected source archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KosKu-Finance-Fixed-Source
+          path: ${{ runner.temp }}/KosKu-Finance-Fixed-Source.zip
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload release APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KosKu-Finance-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
