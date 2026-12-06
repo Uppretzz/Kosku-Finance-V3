@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
-# This workflow prepares a corrected source archive. It does not push to the repo.
+# This workflow fixes, tests, builds, and then attempts to save corrected source to the selected branch.
 env:
   FLUTTER_VERSION: '3.50.1'
 
@@ -92,14 +92,155 @@ jobs:
                       ),
                       const SizedBox(height: 9),
                       Expanded(child: dayItems.isEmpty"""
-          if old not in source:
+          if old in source:
+              path.write_text(source.replace(old, new, 1), encoding='utf-8')
+          elif 'Pemasukan hari ini' not in source or 'Pengeluaran hari ini' not in source:
               raise SystemExit('Calendar insertion point not found; refusing to create an incomplete source archive.')
-          path.write_text(source.replace(old, new, 1), encoding='utf-8')
+          else:
+              print('Selected-day income and expense summary is already present.')
           PY
 
       - name: Re-run automatic Dart fixes and format
         run: |
           dart fix --apply
+          dart format lib test
+
+      # Dart's automatic fixer does not currently add blocks for this lint.
+      # Read the analyzer output and wrap each reported single-statement if.
+      - name: Fix remaining flow-control braces
+        shell: bash
+        run: |
+          set +e
+          flutter analyze > "$RUNNER_TEMP/analyze-before-brace-fix.log" 2>&1
+          set -e
+          python3 - "$RUNNER_TEMP/analyze-before-brace-fix.log" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          log_text = Path(sys.argv[1]).read_text(encoding='utf-8', errors='replace')
+          pattern = re.compile(
+              r"(?P<path>[A-Za-z0-9_./-]+\.dart):(?P<line>\d+):\d+.*?"
+              r"curly_braces_in_flow_control_structures"
+          )
+          reported = {}
+          for match in pattern.finditer(log_text):
+              reported.setdefault(match.group('path'), set()).add(int(match.group('line')))
+
+          def skip_string(source, index):
+              quote = source[index]
+              triple = source.startswith(quote * 3, index)
+              delimiter = quote * 3 if triple else quote
+              cursor = index + len(delimiter)
+              while cursor < len(source):
+                  if source[cursor] == '\\':
+                      cursor += 2
+                      continue
+                  if source.startswith(delimiter, cursor):
+                      return cursor + len(delimiter)
+                  cursor += 1
+              raise ValueError('Unterminated string literal')
+
+          def skip_comment_or_string(source, index):
+              if source.startswith('//', index):
+                  end = source.find('\n', index)
+                  return len(source) if end < 0 else end
+              if source.startswith('/*', index):
+                  end = source.find('*/', index + 2)
+                  if end < 0:
+                      raise ValueError('Unterminated block comment')
+                  return end + 2
+              if source[index] in '\'\"':
+                  return skip_string(source, index)
+              return None
+
+          def matching_paren(source, opening):
+              depth = 0
+              cursor = opening
+              while cursor < len(source):
+                  skipped = skip_comment_or_string(source, cursor)
+                  if skipped is not None:
+                      cursor = skipped
+                      continue
+                  if source[cursor] == '(':
+                      depth += 1
+                  elif source[cursor] == ')':
+                      depth -= 1
+                      if depth == 0:
+                          return cursor
+                  cursor += 1
+              raise ValueError('Could not find closing parenthesis for if condition')
+
+          def statement_semicolon(source, start):
+              parens = brackets = braces = 0
+              cursor = start
+              while cursor < len(source):
+                  skipped = skip_comment_or_string(source, cursor)
+                  if skipped is not None:
+                      cursor = skipped
+                      continue
+                  char = source[cursor]
+                  if char == '(':
+                      parens += 1
+                  elif char == ')':
+                      parens -= 1
+                  elif char == '[':
+                      brackets += 1
+                  elif char == ']':
+                      brackets -= 1
+                  elif char == '{':
+                      braces += 1
+                  elif char == '}':
+                      braces -= 1
+                  elif char == ';' and parens == 0 and brackets == 0 and braces == 0:
+                      return cursor
+                  cursor += 1
+              raise ValueError('Could not find end of the reported if statement')
+
+          changed_files = 0
+          changed_statements = 0
+          for relative_path, line_numbers in reported.items():
+              path = Path(relative_path)
+              if not path.is_file():
+                  raise SystemExit(f'Analyzer referenced a missing file: {relative_path}')
+              source = path.read_text(encoding='utf-8')
+              line_starts = [0]
+              line_starts.extend(match.end() for match in re.finditer('\n', source))
+              edits = []
+              for line_number in sorted(line_numbers):
+                  if line_number < 1 or line_number > len(line_starts):
+                      raise SystemExit(f'Invalid analyzer line: {relative_path}:{line_number}')
+                  body_start = line_starts[line_number - 1]
+                  search_start = line_starts[max(0, line_number - 9)]
+                  candidates = list(re.finditer(r'\bif\s*\(', source[search_start:body_start]))
+                  found = None
+                  for candidate in reversed(candidates):
+                      if_position = search_start + candidate.start()
+                      opening = if_position + candidate.group().rfind('(')
+                      closing = matching_paren(source, opening)
+                      if closing < body_start and source[closing + 1:body_start].strip() == '':
+                          found = (if_position, closing)
+                          break
+                  if found is None:
+                      raise SystemExit(f'Could not locate if condition for {relative_path}:{line_number}')
+                  _, closing = found
+                  cursor = closing + 1
+                  while cursor < len(source) and source[cursor].isspace():
+                      cursor += 1
+                  if cursor < len(source) and source[cursor] == '{':
+                      continue
+                  end_semicolon = statement_semicolon(source, cursor)
+                  edits.append((closing + 1, ' {'))
+                  edits.append((end_semicolon + 1, '}'))
+                  changed_statements += 1
+              if edits:
+                  for position, insertion in sorted(edits, reverse=True):
+                      source = source[:position] + insertion + source[position:]
+                  path.write_text(source, encoding='utf-8')
+                  changed_files += 1
+
+          print(f'Added braces to {changed_statements} if-statements across {changed_files} Dart files.')
+          PY
           dart format lib test
 
       # The repository's only branch is master. The existing build workflow
@@ -138,6 +279,23 @@ jobs:
 
       - name: Build release APK
         run: flutter build apk --release
+
+      # Save the successfully tested source changes back to the dispatched branch.
+      # If repository policy blocks Actions writes, the downloadable source artifact remains available.
+      - name: Commit corrected source to branch
+        if: success()
+        continue-on-error: true
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pubspec.yaml pubspec.lock lib android/app/src/main/res .github/workflows/build-apk.yml
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Fix KosKu source and analyzer issues"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload corrected source archive
         if: always()
