@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
@@ -30,7 +30,9 @@ Future<void> main() async {
     // A notification permission or exact-alarm setting may be unavailable.
     // The app should still open normally; the user can manage this in Settings.
   }
-  try { await BackupService.instance.ensureDailyBackup(); } catch (_) {}
+  try {
+    await BackupService.instance.ensureDailyBackup();
+  } catch (_) {}
   runApp(const KosKuApp());
 }
 
@@ -48,9 +50,13 @@ class KosKuApp extends StatelessWidget {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: dark ? const Color(0xFF0D0D0D) : const Color(0xFFF5F5F5),
+      scaffoldBackgroundColor: dark
+          ? const Color(0xFF0D0D0D)
+          : const Color(0xFFF5F5F5),
       appBarTheme: AppBarTheme(
-        backgroundColor: dark ? const Color(0xFF0D0D0D) : const Color(0xFFF5F5F5),
+        backgroundColor: dark
+            ? const Color(0xFF0D0D0D)
+            : const Color(0xFFF5F5F5),
         foregroundColor: scheme.onSurface,
         elevation: 0,
         centerTitle: false,
@@ -63,9 +69,18 @@ class KosKuApp extends StatelessWidget {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: scheme.primary, width: 1.3)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide(color: scheme.primary, width: 1.3),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -96,7 +111,8 @@ class SplashGate extends StatefulWidget {
   State<SplashGate> createState() => _SplashGateState();
 }
 
-class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateMixin {
+class _SplashGateState extends State<SplashGate>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _scale;
   late final Animation<double> _opacity;
@@ -104,21 +120,52 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900));
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1900),
+    );
     _scale = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.25, end: 1.12).chain(CurveTween(curve: Curves.easeOutBack)), weight: 55),
-      TweenSequenceItem(tween: Tween(begin: 1.12, end: 1.0).chain(CurveTween(curve: Curves.easeOutCubic)), weight: 15),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 0.25,
+          end: 1.12,
+        ).chain(CurveTween(curve: Curves.easeOutBack)),
+        weight: 55,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.12,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeOutCubic)),
+        weight: 15,
+      ),
       TweenSequenceItem(tween: ConstantTween(1.0), weight: 30),
     ]).animate(_controller);
     _opacity = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0).chain(CurveTween(curve: Curves.easeOut)), weight: 18),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 0.0,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 18,
+      ),
       TweenSequenceItem(tween: ConstantTween(1.0), weight: 60),
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0).chain(CurveTween(curve: Curves.easeIn)), weight: 22),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 0.0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
+        weight: 22,
+      ),
     ]).animate(_controller);
-    if (!AppSettings.instance.animationsEnabled || AppSettings.instance.reduceMotion) {
+    if (!AppSettings.instance.animationsEnabled ||
+        AppSettings.instance.reduceMotion) {
       // Show the logo at its settled scale without motion for reduced-motion users.
       _controller.value = 0.78;
-      Future<void>.delayed(const Duration(milliseconds: 350), _continueFromSplash);
+      Future<void>.delayed(
+        const Duration(milliseconds: 350),
+        _continueFromSplash,
+      );
     } else {
       _controller.forward().then((_) => _continueFromSplash());
     }
@@ -127,9 +174,13 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
   void _continueFromSplash() {
     if (!mounted) return;
     final Widget destination = FinanceController.instance.onboardingComplete
-        ? (AppSettings.instance.appLockEnabled ? const AppLockScreen() : const AppShell())
+        ? (AppSettings.instance.appLockEnabled
+              ? const AppLockScreen()
+              : const AppShell())
         : const OnboardingScreen();
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => destination));
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => destination));
   }
 
   @override
@@ -140,17 +191,22 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(
-          child: FadeTransition(
-            opacity: _opacity,
-            child: ScaleTransition(
-              scale: _scale,
-              child: Image.asset('assets/images/kosku_logo.png', width: 190, height: 190, fit: BoxFit.contain),
-            ),
+    backgroundColor: Colors.white,
+    body: Center(
+      child: FadeTransition(
+        opacity: _opacity,
+        child: ScaleTransition(
+          scale: _scale,
+          child: Image.asset(
+            'assets/images/kosku_logo.png',
+            width: 190,
+            height: 190,
+            fit: BoxFit.contain,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class OnboardingScreen extends StatefulWidget {
@@ -190,9 +246,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         digitalBalance: Money.parse(_digital.text),
       );
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AppShell()));
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const AppShell()));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan data: $error')));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal menyimpan data: $error')));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -201,7 +263,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String? _positive(String? value, {bool allowZero = true}) {
     final parsed = Money.parse(value ?? '');
     if (value == null || value.trim().isEmpty) return 'Wajib diisi';
-    if (parsed < 0 || (!allowZero && parsed == 0)) return 'Masukkan angka yang valid';
+    if (parsed < 0 || (!allowZero && parsed == 0)) {
+      return 'Masukkan angka yang valid';
+    }
     return null;
   }
 
@@ -212,11 +276,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 34, 22, 30),
           children: [
-            Center(child: Image.asset('assets/images/kosku_logo.png', height: 96, width: 96)),
+            Center(
+              child: Image.asset(
+                'assets/images/kosku_logo.png',
+                height: 96,
+                width: 96,
+              ),
+            ),
             const SizedBox(height: 20),
-            Text('Selamat datang di KosKu', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
+            Text(
+              'Selamat datang di KosKu',
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 7),
-            Text('Kenalan dulu, lalu masukkan kondisi keuangan awalmu.', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            Text(
+              'Kenalan dulu, lalu masukkan kondisi keuangan awalmu.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 28),
             Form(
               key: _formKey,
@@ -228,45 +310,69 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   TextFormField(
                     controller: _name,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Nama kamu', prefixIcon: Icon(Icons.person_outline)),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Nama wajib diisi' : null,
+                    decoration: const InputDecoration(
+                      labelText: 'Nama kamu',
+                      prefixIcon: Icon(Icons.person_outline),
+                    ),
+                    validator: (v) => v == null || v.trim().isEmpty
+                        ? 'Nama wajib diisi'
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _age,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(labelText: 'Umur', prefixIcon: Icon(Icons.cake_outlined)),
+                    decoration: const InputDecoration(
+                      labelText: 'Umur',
+                      prefixIcon: Icon(Icons.cake_outlined),
+                    ),
                     validator: (v) {
                       final age = int.tryParse(v ?? '');
-                      if (age == null || age < 1 || age > 120) return 'Masukkan umur yang valid';
+                      if (age == null || age < 1 || age > 120) {
+                        return 'Masukkan umur yang valid';
+                      }
                       return null;
                     },
                   ),
                   const SizedBox(height: 25),
                   const SectionHeading('Saldo awal'),
                   const SizedBox(height: 7),
-                  Text('Saldo awal dicatat sebagai modal awal dompet, bukan pemasukan transaksi.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  Text(
+                    'Saldo awal dicatat sebagai modal awal dompet, bukan pemasukan transaksi.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _cash,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(labelText: 'Saldo uang tunai (Rp)', prefixIcon: Icon(Icons.payments_outlined)),
+                    decoration: const InputDecoration(
+                      labelText: 'Saldo uang tunai (Rp)',
+                      prefixIcon: Icon(Icons.payments_outlined),
+                    ),
                     validator: _positive,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _digitalName,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Nama dompet digital (opsional)', prefixIcon: Icon(Icons.account_balance_wallet_outlined)),
+                    decoration: const InputDecoration(
+                      labelText: 'Nama dompet digital (opsional)',
+                      prefixIcon: Icon(Icons.account_balance_wallet_outlined),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _digital,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(labelText: 'Saldo dompet digital awal (Rp)', prefixIcon: Icon(Icons.account_balance_outlined)),
+                    decoration: const InputDecoration(
+                      labelText: 'Saldo dompet digital awal (Rp)',
+                      prefixIcon: Icon(Icons.account_balance_outlined),
+                    ),
                     validator: _positive,
                   ),
                   const SizedBox(height: 24),
@@ -274,13 +380,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: _saving ? null : _finish,
-                      icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.arrow_forward_rounded),
+                      icon: _saving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.arrow_forward_rounded),
                       label: const Text('Simpan dan mulai'),
-                      style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 17)),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 17),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text('Data tersimpan di perangkat ini dan dapat diedit lagi dari halaman Profil.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  Text(
+                    'Data tersimpan di perangkat ini dan dapat diedit lagi dari halaman Profil.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -322,11 +442,16 @@ class _AppLockScreenState extends State<AppLockScreen> {
   }
 
   void _openApp() {
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AppShell()));
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => const AppShell()));
   }
 
   Future<void> _verify() async {
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       final saved = await _storage.read(key: 'kosku_pin_hash');
       final entered = sha256.convert(utf8.encode(_pin.text)).toString();
@@ -343,39 +468,60 @@ class _AppLockScreenState extends State<AppLockScreen> {
   }
 
   @override
-  void dispose() { _pin.dispose(); super.dispose(); }
+  void dispose() {
+    _pin.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(28),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 380),
-              child: Column(
-                children: [
-                  Image.asset('assets/images/kosku_logo.png', width: 100),
-                  const SizedBox(height: 18),
-                  Text('KosKu terkunci', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 8),
-                  const Text('Masukkan PIN untuk membuka aplikasi.'),
-                  const SizedBox(height: 22),
-                  TextField(
-                    controller: _pin,
-                    keyboardType: TextInputType.number,
-                    obscureText: true,
-                    maxLength: 6,
-                    onSubmitted: (_) => _verify(),
-                    decoration: InputDecoration(labelText: 'PIN aplikasi', errorText: _error),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _verify, child: Text(_busy ? 'Memeriksa...' : 'Buka aplikasi')),
-                  ),
-                  if (AppSettings.instance.biometricEnabled) TextButton.icon(onPressed: _tryBiometric, icon: const Icon(Icons.fingerprint), label: const Text('Gunakan biometrik')),
-                ],
+    body: Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Column(
+            children: [
+              Image.asset('assets/images/kosku_logo.png', width: 100),
+              const SizedBox(height: 18),
+              Text(
+                'KosKu terkunci',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w900,
+                ),
               ),
-            ),
+              const SizedBox(height: 8),
+              const Text('Masukkan PIN untuk membuka aplikasi.'),
+              const SizedBox(height: 22),
+              TextField(
+                controller: _pin,
+                keyboardType: TextInputType.number,
+                obscureText: true,
+                maxLength: 6,
+                onSubmitted: (_) => _verify(),
+                decoration: InputDecoration(
+                  labelText: 'PIN aplikasi',
+                  errorText: _error,
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _busy ? null : _verify,
+                  child: Text(_busy ? 'Memeriksa...' : 'Buka aplikasi'),
+                ),
+              ),
+              if (AppSettings.instance.biometricEnabled)
+                TextButton.icon(
+                  onPressed: _tryBiometric,
+                  icon: const Icon(Icons.fingerprint),
+                  label: const Text('Gunakan biometrik'),
+                ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

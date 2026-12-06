@@ -27,9 +27,10 @@ class NotificationService {
   bool _initialized = false;
   bool _initializing = false;
 
-  AndroidFlutterLocalNotificationsPlugin? get _android =>
-      _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -130,7 +131,8 @@ class NotificationService {
       await _scheduleDaily(
         id: _expenseId,
         title: 'Pengingat pengeluaran',
-        body: 'Bagaimana pengeluaran hari ini? ayok catat pengeluaran mu hari ini! 😉',
+        body:
+            'Bagaimana pengeluaran hari ini? ayok catat pengeluaran mu hari ini! 😉',
         hour: 16,
         minute: 0,
         scheduleMode: scheduleMode,
@@ -178,7 +180,8 @@ class NotificationService {
       await _plugin.zonedSchedule(
         id: _savingsIdBase + index,
         title: 'Pengingat menabung 💰',
-        body: 'Jangan lupa menabung, biar $goalName yang kamu mau bisa kebeli! 😌',
+        body:
+            'Jangan lupa menabung, biar $goalName yang kamu mau bisa kebeli! 😌',
         scheduledDate: tz.TZDateTime(
           tz.local,
           localMoment.year,
@@ -279,8 +282,15 @@ class NotificationService {
         moments[i].day,
       );
       if (DateTime.utc(currentDay.year, currentDay.month, currentDay.day)
-              .difference(DateTime.utc(previousDay.year, previousDay.month, previousDay.day))
-              .inDays != 2) {
+              .difference(
+                DateTime.utc(
+                  previousDay.year,
+                  previousDay.month,
+                  previousDay.day,
+                ),
+              )
+              .inDays !=
+          2) {
         validSequence = false;
         break;
       }
@@ -325,16 +335,16 @@ class NotificationService {
   }
 
   NotificationDetails _notificationDetails() => const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          'Pengingat KosKu',
-          channelDescription:
-              'Pengingat harian dan target tabungan dari KosKu Finance.',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
-          icon: 'ic_stat_kosku',
-          category: AndroidNotificationCategory.reminder,
-          visibility: NotificationVisibility.private,
-        ),
-      );
+    android: AndroidNotificationDetails(
+      _channelId,
+      'Pengingat KosKu',
+      channelDescription:
+          'Pengingat harian dan target tabungan dari KosKu Finance.',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      icon: 'ic_stat_kosku',
+      category: AndroidNotificationCategory.reminder,
+      visibility: NotificationVisibility.private,
+    ),
+  );
 }

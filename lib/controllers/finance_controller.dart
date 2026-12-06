@@ -20,11 +20,24 @@ class FinanceController extends ChangeNotifier {
 
   bool get onboardingComplete => profile != null;
   String get userName => profile?['name']?.toString() ?? 'Teman';
-  int get totalBalance => wallets.fold<int>(0, (sum, item) => sum + (item['balance'] as num).toInt());
-  int get cashBalance => wallets.where((w) => w['kind'] == 'cash').fold<int>(0, (s, w) => s + (w['balance'] as num).toInt());
-  int get digitalBalance => wallets.where((w) => w['kind'] == 'digital').fold<int>(0, (s, w) => s + (w['balance'] as num).toInt());
-  int get totalGoalTarget => goals.fold<int>(0, (sum, goal) => sum + (goal['target_amount'] as num).toInt());
-  int get totalGoalSaved => goals.fold<int>(0, (sum, goal) => sum + (goal['saved_amount'] as num).toInt());
+  int get totalBalance => wallets.fold<int>(
+    0,
+    (sum, item) => sum + (item['balance'] as num).toInt(),
+  );
+  int get cashBalance => wallets
+      .where((w) => w['kind'] == 'cash')
+      .fold<int>(0, (s, w) => s + (w['balance'] as num).toInt());
+  int get digitalBalance => wallets
+      .where((w) => w['kind'] == 'digital')
+      .fold<int>(0, (s, w) => s + (w['balance'] as num).toInt());
+  int get totalGoalTarget => goals.fold<int>(
+    0,
+    (sum, goal) => sum + (goal['target_amount'] as num).toInt(),
+  );
+  int get totalGoalSaved => goals.fold<int>(
+    0,
+    (sum, goal) => sum + (goal['saved_amount'] as num).toInt(),
+  );
 
   Future<void> initialize() async {
     await _db.database;
@@ -38,9 +51,18 @@ class FinanceController extends ChangeNotifier {
     isRefreshing = true;
     try {
       profile = await _db.profile();
-      wallets = await _db.all('wallets', orderBy: 'kind ASC, name COLLATE NOCASE ASC');
-      categories = await _db.all('categories', orderBy: 'type ASC, name COLLATE NOCASE ASC');
-      transactions = await _db.all('transactions', orderBy: 'date DESC, created_at DESC');
+      wallets = await _db.all(
+        'wallets',
+        orderBy: 'kind ASC, name COLLATE NOCASE ASC',
+      );
+      categories = await _db.all(
+        'categories',
+        orderBy: 'type ASC, name COLLATE NOCASE ASC',
+      );
+      transactions = await _db.all(
+        'transactions',
+        orderBy: 'date DESC, created_at DESC',
+      );
       budgets = await _db.all('budgets', orderBy: 'month_key DESC');
       goals = await _db.all('goals', orderBy: 'created_at DESC');
     } finally {
@@ -174,7 +196,8 @@ class FinanceController extends ChangeNotifier {
     BackupService.instance.scheduleAutomaticBackup();
   }
 
-  Future<List<Map<String, dynamic>>> goalContributions(int id) => _db.goalContributions(id);
+  Future<List<Map<String, dynamic>>> goalContributions(int id) =>
+      _db.goalContributions(id);
 
   Future<void> deleteGoal(int id) async {
     await _db.deleteGoal(id);
@@ -194,7 +217,9 @@ class FinanceController extends ChangeNotifier {
   List<Map<String, dynamic>> monthTransactions(DateTime month) {
     return transactions.where((t) {
       final date = DateTime.tryParse(t['date'].toString());
-      return date != null && date.year == month.year && date.month == month.month;
+      return date != null &&
+          date.year == month.year &&
+          date.month == month.month;
     }).toList();
   }
 
@@ -206,9 +231,13 @@ class FinanceController extends ChangeNotifier {
       .where((t) => t['type'] == 'expense')
       .fold<int>(0, (s, t) => s + (t['amount'] as num).toInt());
 
-  List<Map<String, dynamic>> transactionsForDate(DateTime date) => transactions.where((t) {
+  List<Map<String, dynamic>> transactionsForDate(DateTime date) =>
+      transactions.where((t) {
         final itemDate = DateTime.tryParse(t['date'].toString());
-        return itemDate != null && itemDate.year == date.year && itemDate.month == date.month && itemDate.day == date.day;
+        return itemDate != null &&
+            itemDate.year == date.year &&
+            itemDate.month == date.month &&
+            itemDate.day == date.day;
       }).toList();
 
   String walletName(int? id) {

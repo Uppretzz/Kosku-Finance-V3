@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/app_settings.dart';
 import '../core/money.dart';
@@ -11,7 +11,14 @@ const Color incomeGreen = Color(0xFF16865B);
 const Color expenseRed = Color(0xFFD64A4A);
 
 class GlassSurface extends StatelessWidget {
-  const GlassSurface({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.radius = 22, this.color, this.border = true});
+  const GlassSurface({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = 22,
+    this.color,
+    this.border = true,
+  });
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
@@ -26,7 +33,9 @@ class GlassSurface extends StatelessWidget {
         final settings = AppSettings.instance;
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final base = color ?? Theme.of(context).colorScheme.surface;
-        final opacity = settings.surfaceGlassEnabled ? settings.surfaceTransparency : 0.0;
+        final opacity = settings.surfaceGlassEnabled
+            ? settings.surfaceTransparency
+            : 0.0;
         return ClipRRect(
           borderRadius: BorderRadius.circular(radius),
           child: BackdropFilter(
@@ -38,14 +47,19 @@ class GlassSurface extends StatelessWidget {
               padding: padding,
               decoration: BoxDecoration(
                 color: settings.surfaceGlassEnabled
-                    ? base.withValues(alpha: (0.92 - opacity).clamp(0.68, 0.96).toDouble())
+                    ? base.withValues(
+                        alpha: (0.92 - opacity).clamp(0.68, 0.96).toDouble(),
+                      )
                     : base,
                 borderRadius: BorderRadius.circular(radius),
                 border: border
                     ? Border.all(
-                        color: (isDark ? Colors.white : Colors.black).withValues(
-                          alpha: settings.surfaceGlassEnabled ? 0.04 + settings.surfaceBorder * 0.12 : 0.06,
-                        ),
+                        color: (isDark ? Colors.white : Colors.black)
+                            .withValues(
+                              alpha: settings.surfaceGlassEnabled
+                                  ? 0.04 + settings.surfaceBorder * 0.12
+                                  : 0.06,
+                            ),
                       )
                     : null,
                 gradient: settings.surfaceGlassEnabled
@@ -53,7 +67,11 @@ class GlassSurface extends StatelessWidget {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Colors.white.withValues(alpha: settings.surfaceReflection * (isDark ? 0.06 : 0.14)),
+                          Colors.white.withValues(
+                            alpha:
+                                settings.surfaceReflection *
+                                (isDark ? 0.06 : 0.14),
+                          ),
                           base.withValues(alpha: 0.0),
                           base,
                         ],
@@ -61,7 +79,9 @@ class GlassSurface extends StatelessWidget {
                     : null,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.14 : 0.035),
+                    color: Colors.black.withValues(
+                      alpha: isDark ? 0.14 : 0.035,
+                    ),
                     blurRadius: 20,
                     offset: const Offset(0, 7),
                   ),
@@ -77,7 +97,14 @@ class GlassSurface extends StatelessWidget {
 }
 
 class GlassAction extends StatelessWidget {
-  const GlassAction({super.key, required this.icon, required this.label, required this.onTap, this.compact = false, this.primary = false});
+  const GlassAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.compact = false,
+    this.primary = false,
+  });
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -101,22 +128,37 @@ class GlassAction extends StatelessWidget {
             child: Material(
               color: primary
                   ? Theme.of(context).colorScheme.primary
-                  : bg.withValues(alpha: settings.buttonGlassEnabled ? (1.0 - settings.buttonTransparency).clamp(0.25, 1.0).toDouble() : 1),
+                  : bg.withValues(
+                      alpha: settings.buttonGlassEnabled
+                          ? (1.0 - settings.buttonTransparency)
+                                .clamp(0.25, 1.0)
+                                .toDouble()
+                          : 1,
+                    ),
               child: InkWell(
                 onTap: onTap,
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: compact ? 12 : 15),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 12 : 16,
+                    vertical: compact ? 12 : 15,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: settings.buttonGlassEnabled ? settings.buttonBorder * 0.25 : 0.04),
+                      color: Colors.white.withValues(
+                        alpha: settings.buttonGlassEnabled
+                            ? settings.buttonBorder * 0.25
+                            : 0.04,
+                      ),
                     ),
                     gradient: settings.buttonGlassEnabled
                         ? LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [
-                              Colors.white.withValues(alpha: settings.buttonReflection * 0.22),
+                              Colors.white.withValues(
+                                alpha: settings.buttonReflection * 0.22,
+                              ),
                               Colors.transparent,
                             ],
                           )
@@ -126,7 +168,13 @@ class GlassAction extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(icon, size: 18, color: primary ? Colors.white : Theme.of(context).colorScheme.onSurface),
+                      Icon(
+                        icon,
+                        size: 18,
+                        color: primary
+                            ? Colors.white
+                            : Theme.of(context).colorScheme.onSurface,
+                      ),
                       if (!compact) ...[
                         const SizedBox(width: 8),
                         Flexible(
@@ -135,7 +183,9 @@ class GlassAction extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: primary ? Colors.white : Theme.of(context).colorScheme.onSurface,
+                              color: primary
+                                  ? Colors.white
+                                  : Theme.of(context).colorScheme.onSurface,
                               fontSize: 12,
                             ),
                           ),
@@ -159,11 +209,18 @@ class SectionHeading extends StatelessWidget {
   final Widget? trailing;
   @override
   Widget build(BuildContext context) => Row(
-        children: [
-          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
-          if (trailing != null) trailing!,
-        ],
-      );
+    children: [
+      Expanded(
+        child: Text(
+          title,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
+      ),
+      ?trailing,
+    ],
+  );
 }
 
 class MoneyText extends StatelessWidget {
@@ -173,29 +230,51 @@ class MoneyText extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) => Text(
-        Money.format(value),
-        style: style ?? Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: color),
-      );
+    Money.format(value),
+    style:
+        style ??
+        Theme.of(context).textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w800,
+          color: color,
+        ),
+  );
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, required this.subtitle});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
   final IconData icon;
   final String title;
   final String subtitle;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
-        child: Column(
-          children: [
-            Icon(icon, size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.55)),
-            const SizedBox(height: 12),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 5),
-            Text(subtitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
+    child: Column(
+      children: [
+        Icon(
+          icon,
+          size: 40,
+          color: Theme.of(
+            context,
+          ).colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
         ),
-      );
+        const SizedBox(height: 12),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 5),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class PagePadding extends StatelessWidget {
@@ -204,13 +283,15 @@ class PagePadding extends StatelessWidget {
   final double bottom;
   @override
   Widget build(BuildContext context) => SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(18, 14, 18, bottom),
-          child: child,
-        ),
-      );
+    bottom: false,
+    child: Padding(
+      padding: EdgeInsets.fromLTRB(18, 14, 18, bottom),
+      child: child,
+    ),
+  );
 }
 
-String monthKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}';
-String dateKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+String monthKey(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}';
+String dateKey(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

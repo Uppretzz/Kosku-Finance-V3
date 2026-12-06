@@ -1,9 +1,8 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/app_settings.dart';
-import 'components.dart';
 import 'screens.dart';
 
 class AppShell extends StatefulWidget {
@@ -33,22 +32,33 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _pageController = AnimationController(vsync: this, duration: const Duration(milliseconds: 360))
-      ..addListener(() {
-        final animation = _pageTween;
-        if (animation != null && mounted) setState(() => _pagePosition = animation.value);
-      });
-    _indicatorController = AnimationController(vsync: this, duration: const Duration(milliseconds: 240))
-      ..addListener(() {
-        final animation = _indicatorTween;
-        if (animation != null && mounted) setState(() => _indicatorPosition = animation.value);
-      });
+    _pageController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 360),
+        )..addListener(() {
+          final animation = _pageTween;
+          if (animation != null && mounted) {
+            setState(() => _pagePosition = animation.value);
+          }
+        });
+    _indicatorController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 240),
+        )..addListener(() {
+          final animation = _indicatorTween;
+          if (animation != null && mounted) {
+            setState(() => _indicatorPosition = animation.value);
+          }
+        });
   }
 
   void _animateTo(int index, {bool fromTap = false}) {
     final target = index.clamp(0, _tabs.length - 1).toDouble();
     _dragging = false;
-    if (!AppSettings.instance.animationsEnabled || AppSettings.instance.reduceMotion) {
+    if (!AppSettings.instance.animationsEnabled ||
+        AppSettings.instance.reduceMotion) {
       setState(() {
         _pagePosition = target;
         _indicatorPosition = target;
@@ -57,16 +67,24 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
     }
     _pageController.stop();
     _indicatorController.stop();
-    _pageController.duration = Duration(milliseconds: AppSettings.instance.pageTransitionMs);
+    _pageController.duration = Duration(
+      milliseconds: AppSettings.instance.pageTransitionMs,
+    );
     _indicatorController.duration = Duration(
-      milliseconds: fromTap ? AppSettings.instance.indicatorTapMs : AppSettings.instance.pageTransitionMs,
+      milliseconds: fromTap
+          ? AppSettings.instance.indicatorTapMs
+          : AppSettings.instance.pageTransitionMs,
     );
     _pageTween = Tween<double>(begin: _pagePosition, end: target).animate(
       CurvedAnimation(parent: _pageController, curve: Curves.easeInOutCubic),
     );
-    _indicatorTween = Tween<double>(begin: _indicatorPosition, end: target).animate(
-      CurvedAnimation(parent: _indicatorController, curve: Curves.easeInOutCubic),
-    );
+    _indicatorTween = Tween<double>(begin: _indicatorPosition, end: target)
+        .animate(
+          CurvedAnimation(
+            parent: _indicatorController,
+            curve: Curves.easeInOutCubic,
+          ),
+        );
     _pageController.forward(from: 0);
     _indicatorController.forward(from: 0);
   }
@@ -79,7 +97,9 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
 
   void _onDragUpdate(DragUpdateDetails details) {
     if (!_dragging || _screenWidth <= 0) return;
-    final next = (_pagePosition - details.delta.dx / _screenWidth).clamp(0.0, (_tabs.length - 1).toDouble()).toDouble();
+    final next = (_pagePosition - details.delta.dx / _screenWidth)
+        .clamp(0.0, (_tabs.length - 1).toDouble())
+        .toDouble();
     setState(() {
       _pagePosition = next;
       _indicatorPosition = next;
@@ -100,7 +120,9 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
   }
 
   void _openSettings() {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
   }
 
   @override
@@ -136,7 +158,10 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
                     for (var i = 0; i < pages.length; i++)
                       Positioned.fill(
                         child: Transform.translate(
-                          offset: Offset((i - _pagePosition) * constraints.maxWidth, 0),
+                          offset: Offset(
+                            (i - _pagePosition) * constraints.maxWidth,
+                            0,
+                          ),
                           child: IgnorePointer(
                             ignoring: (i - _pagePosition).abs() > 0.48,
                             child: RepaintBoundary(child: pages[i]),
@@ -160,7 +185,11 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
 }
 
 class _FloatingNavigation extends StatelessWidget {
-  const _FloatingNavigation({required this.tabs, required this.indicatorPosition, required this.onTap});
+  const _FloatingNavigation({
+    required this.tabs,
+    required this.indicatorPosition,
+    required this.onTap,
+  });
   final List<({IconData icon, String label})> tabs;
   final double indicatorPosition;
   final ValueChanged<int> onTap;
@@ -181,22 +210,42 @@ class _FloatingNavigation extends StatelessWidget {
                 borderRadius: BorderRadius.circular(27),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(
-                    sigmaX: settings.surfaceGlassEnabled ? settings.surfaceBlur : 0,
-                    sigmaY: settings.surfaceGlassEnabled ? settings.surfaceBlur : 0,
+                    sigmaX: settings.surfaceGlassEnabled
+                        ? settings.surfaceBlur
+                        : 0,
+                    sigmaY: settings.surfaceGlassEnabled
+                        ? settings.surfaceBlur
+                        : 0,
                   ),
                   child: Container(
                     height: 76,
                     decoration: BoxDecoration(
-                      color: (isDark ? const Color(0xFF292929) : Colors.white).withValues(
-                        alpha: settings.surfaceGlassEnabled ? (0.92 - settings.surfaceTransparency).clamp(0.25, 0.98).toDouble() : 1,
-                      ),
+                      color: (isDark ? const Color(0xFF292929) : Colors.white)
+                          .withValues(
+                            alpha: settings.surfaceGlassEnabled
+                                ? (0.92 - settings.surfaceTransparency)
+                                      .clamp(0.25, 0.98)
+                                      .toDouble()
+                                : 1,
+                          ),
                       borderRadius: BorderRadius.circular(27),
                       border: Border.all(
-                        color: (isDark ? Colors.white : Colors.black).withValues(
-                          alpha: settings.surfaceGlassEnabled ? 0.03 + settings.surfaceBorder * 0.12 : 0.06,
-                        ),
+                        color: (isDark ? Colors.white : Colors.black)
+                            .withValues(
+                              alpha: settings.surfaceGlassEnabled
+                                  ? 0.03 + settings.surfaceBorder * 0.12
+                                  : 0.06,
+                            ),
                       ),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08), blurRadius: 24, offset: const Offset(0, 8))],
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.25 : 0.08,
+                          ),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
                     child: Stack(
                       children: [
@@ -211,7 +260,8 @@ class _FloatingNavigation extends StatelessWidget {
                         ),
                         Row(
                           children: List.generate(tabs.length, (index) {
-                            final active = (indicatorPosition - index).abs() < 0.48;
+                            final active =
+                                (indicatorPosition - index).abs() < 0.48;
                             return Expanded(
                               child: Semantics(
                                 button: true,
@@ -223,17 +273,36 @@ class _FloatingNavigation extends StatelessWidget {
                                   child: SizedBox(
                                     height: 76,
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        Icon(tabs[index].icon, size: 22, color: active ? (isDark ? Colors.white : Colors.black) : (isDark ? Colors.white70 : Colors.black54)),
+                                        Icon(
+                                          tabs[index].icon,
+                                          size: 22,
+                                          color: active
+                                              ? (isDark
+                                                    ? Colors.white
+                                                    : Colors.black)
+                                              : (isDark
+                                                    ? Colors.white70
+                                                    : Colors.black54),
+                                        ),
                                         const SizedBox(height: 4),
                                         Text(
                                           tabs[index].label,
                                           maxLines: 1,
                                           style: TextStyle(
                                             fontSize: 10.5,
-                                            fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-                                            color: active ? (isDark ? Colors.white : Colors.black) : (isDark ? Colors.white70 : Colors.black54),
+                                            fontWeight: active
+                                                ? FontWeight.w800
+                                                : FontWeight.w500,
+                                            color: active
+                                                ? (isDark
+                                                      ? Colors.white
+                                                      : Colors.black)
+                                                : (isDark
+                                                      ? Colors.white70
+                                                      : Colors.black54),
                                           ),
                                         ),
                                       ],
@@ -262,34 +331,52 @@ class _ActiveGlassPill extends StatelessWidget {
   final bool isDark;
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: AppSettings.instance,
-        builder: (context, _) {
-          final settings = AppSettings.instance;
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(23),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: settings.surfaceGlassEnabled ? settings.surfaceBlur + 8 : 0,
-                sigmaY: settings.surfaceGlassEnabled ? settings.surfaceBlur + 8 : 0,
+    animation: AppSettings.instance,
+    builder: (context, _) {
+      final settings = AppSettings.instance;
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(23),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: settings.surfaceGlassEnabled ? settings.surfaceBlur + 8 : 0,
+            sigmaY: settings.surfaceGlassEnabled ? settings.surfaceBlur + 8 : 0,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: (isDark ? Colors.white : Colors.black).withValues(
+                alpha:
+                    ((isDark ? 0.12 : 0.065) +
+                            settings.surfaceTransparency * 0.22)
+                        .clamp(0.02, 0.28)
+                        .toDouble(),
               ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: ((isDark ? 0.12 : 0.065) + settings.surfaceTransparency * 0.22).clamp(0.02, 0.28).toDouble()),
-                  borderRadius: BorderRadius.circular(23),
-                  border: Border.all(color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.11 + settings.surfaceReflection * 0.12)),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withValues(alpha: settings.surfaceReflection * 0.22),
-                      Colors.white.withValues(alpha: 0.015),
-                    ],
-                  ),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 12, offset: const Offset(0, 3))],
+              borderRadius: BorderRadius.circular(23),
+              border: Border.all(
+                color: (isDark ? Colors.white : Colors.black).withValues(
+                  alpha: 0.11 + settings.surfaceReflection * 0.12,
                 ),
               ),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(
+                    alpha: settings.surfaceReflection * 0.22,
+                  ),
+                  Colors.white.withValues(alpha: 0.015),
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       );
+    },
+  );
 }

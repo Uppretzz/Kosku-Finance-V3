@@ -1,10 +1,8 @@
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -22,8 +20,9 @@ class BackupService {
   bool _writing = false;
   String? lastExternalBackupError;
 
-  static const MethodChannel _storageChannel =
-      MethodChannel('com.kosku.finance/storage');
+  static const MethodChannel _storageChannel = MethodChannel(
+    'com.kosku.finance/storage',
+  );
 
   DateTime? lastBackupAt;
 
@@ -43,8 +42,7 @@ class BackupService {
         'createdAt': DateTime.now().toUtc().toIso8601String(),
       },
       'data': data,
-      'checksumSha256':
-          sha256.convert(utf8.encode(canonical)).toString(),
+      'checksumSha256': sha256.convert(utf8.encode(canonical)).toString(),
     };
   }
 
@@ -73,9 +71,7 @@ class BackupService {
 
   Future<File> createAutomaticBackup() async {
     if (_writing) {
-      await Future<void>.delayed(
-        const Duration(milliseconds: 500),
-      );
+      await Future<void>.delayed(const Duration(milliseconds: 500));
       return createAutomaticBackup();
     }
 
@@ -85,33 +81,25 @@ class BackupService {
       final directory = await _backupDirectory();
       final payload = await _buildPayload();
 
-      final stamp = DateTime.now()
-          .toIso8601String()
-          .replaceAll(':', '-');
+      final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
 
-      final file = File(
-        '${directory.path}/kosku_auto_$stamp.json',
-      );
+      final file = File('${directory.path}/kosku_auto_$stamp.json');
 
-      await file.writeAsString(
-        jsonEncode(payload),
-        flush: true,
-      );
+      await file.writeAsString(jsonEncode(payload), flush: true);
 
       lastBackupAt = DateTime.now();
 
       await _copyToSelectedFolder(file);
 
-      final files = directory
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.json'))
-          .toList()
-        ..sort(
-          (a, b) => b.lastModifiedSync().compareTo(
-                a.lastModifiedSync(),
-              ),
-        );
+      final files =
+          directory
+              .listSync()
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.json'))
+              .toList()
+            ..sort(
+              (a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()),
+            );
 
       for (final old in files.skip(10)) {
         await old.delete();
@@ -129,22 +117,17 @@ class BackupService {
     if (uri == null || uri.isEmpty) return;
 
     try {
-      await _storageChannel.invokeMethod<bool>(
-        'writeBackupFile',
-        {
-          'treeUri': uri,
-          'fileName': source.uri.pathSegments.last,
-          'bytes': await source.readAsBytes(),
-        },
-      );
+      await _storageChannel.invokeMethod<bool>('writeBackupFile', {
+        'treeUri': uri,
+        'fileName': source.uri.pathSegments.last,
+        'bytes': await source.readAsBytes(),
+      });
 
       lastExternalBackupError = null;
     } catch (error) {
       lastExternalBackupError = error.toString();
 
-      debugPrint(
-        'KosKu external SAF backup failed: $error',
-      );
+      debugPrint('KosKu external SAF backup failed: $error');
     }
   }
 
@@ -160,9 +143,7 @@ class BackupService {
 
       return uri;
     } on PlatformException catch (error) {
-      throw StateError(
-        error.message ?? 'Tidak dapat memilih folder backup.',
-      );
+      throw StateError(error.message ?? 'Tidak dapat memilih folder backup.');
     }
   }
 
@@ -170,8 +151,7 @@ class BackupService {
     final latest = await latestLocalBackup();
 
     if (latest == null ||
-        DateTime.now().difference(latest) >=
-            const Duration(hours: 24)) {
+        DateTime.now().difference(latest) >= const Duration(hours: 24)) {
       await createAutomaticBackup();
     }
   }
@@ -184,10 +164,7 @@ class BackupService {
       '${temp.path}/KosKu-Finance-Backup-${DateTime.now().millisecondsSinceEpoch}.json',
     );
 
-    await file.writeAsString(
-      jsonEncode(payload),
-      flush: true,
-    );
+    await file.writeAsString(jsonEncode(payload), flush: true);
 
     return file;
   }
@@ -197,14 +174,8 @@ class BackupService {
 
     await SharePlus.instance.share(
       ShareParams(
-        files: [
-          XFile(
-            file.path,
-            mimeType: 'application/json',
-          ),
-        ],
-        text:
-            'Backup data KosKu Finance. Simpan berkas ini di lokasi aman.',
+        files: [XFile(file.path, mimeType: 'application/json')],
+        text: 'Backup data KosKu Finance. Simpan berkas ini di lokasi aman.',
         subject: 'Backup KosKu Finance',
       ),
     );
@@ -227,9 +198,7 @@ class BackupService {
     final decoded = jsonDecode(utf8.decode(bytes));
 
     if (decoded is! Map<String, dynamic>) {
-      throw FormatException(
-        'Format backup tidak valid.',
-      );
+      throw FormatException('Format backup tidak valid.');
     }
 
     await restorePayload(decoded);
@@ -237,19 +206,13 @@ class BackupService {
     return 'Backup berhasil dipulihkan.';
   }
 
-  Future<void> restorePayload(
-    Map<String, dynamic> payload,
-  ) async {
+  Future<void> restorePayload(Map<String, dynamic> payload) async {
     final manifest = payload['manifest'];
     final data = payload['data'];
     final checksum = payload['checksumSha256']?.toString();
 
-    if (manifest is! Map ||
-        data is! Map ||
-        checksum == null) {
-      throw FormatException(
-        'Berkas ini bukan backup KosKu Finance.',
-      );
+    if (manifest is! Map || data is! Map || checksum == null) {
+      throw FormatException('Berkas ini bukan backup KosKu Finance.');
     }
 
     if (manifest['appId'] != 'com.kosku.finance' ||
@@ -259,9 +222,7 @@ class BackupService {
       );
     }
 
-    final actual = sha256
-        .convert(utf8.encode(jsonEncode(data)))
-        .toString();
+    final actual = sha256.convert(utf8.encode(jsonEncode(data))).toString();
 
     if (actual != checksum) {
       throw FormatException(
@@ -275,14 +236,10 @@ class BackupService {
     final databaseData = data['database'];
 
     if (databaseData is! Map<String, dynamic>) {
-      throw FormatException(
-        'Data database backup tidak lengkap.',
-      );
+      throw FormatException('Data database backup tidak lengkap.');
     }
 
-    await FinanceDatabase.instance.restoreSnapshot(
-      databaseData,
-    );
+    await FinanceDatabase.instance.restoreSnapshot(databaseData);
 
     final settings = data['settings'];
 
@@ -312,11 +269,7 @@ class BackupService {
 
     if (files.isEmpty) return null;
 
-    files.sort(
-      (a, b) => b.lastModifiedSync().compareTo(
-            a.lastModifiedSync(),
-          ),
-    );
+    files.sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
 
     return files.first.lastModified();
   }

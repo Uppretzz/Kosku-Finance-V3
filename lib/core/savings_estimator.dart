@@ -16,10 +16,17 @@ DateTime? estimateSavingsCompletionDate({
   final start = from ?? DateTime.now();
   switch (period) {
     case 'daily':
-      return DateTime(start.year, start.month, start.day).add(Duration(days: periods));
+      return DateTime(
+        start.year,
+        start.month,
+        start.day,
+      ).add(Duration(days: periods));
     case 'weekly':
-      return DateTime(start.year, start.month, start.day)
-          .add(Duration(days: periods * 7));
+      return DateTime(
+        start.year,
+        start.month,
+        start.day,
+      ).add(Duration(days: periods * 7));
     case 'monthly':
       return _addMonthsClamped(start, periods);
     default:

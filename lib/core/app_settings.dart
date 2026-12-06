@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppSettings extends ChangeNotifier {
@@ -110,18 +110,34 @@ class AppSettings extends ChangeNotifier {
     final v = value.toDouble();
     if (group == 'button') {
       switch (property) {
-        case 'blur': buttonBlur = v; break;
-        case 'transparency': buttonTransparency = v; break;
-        case 'reflection': buttonReflection = v; break;
-        case 'border': buttonBorder = v; break;
+        case 'blur':
+          buttonBlur = v;
+          break;
+        case 'transparency':
+          buttonTransparency = v;
+          break;
+        case 'reflection':
+          buttonReflection = v;
+          break;
+        case 'border':
+          buttonBorder = v;
+          break;
       }
       await _prefs.setDouble('button${_cap(property)}', v);
     } else {
       switch (property) {
-        case 'blur': surfaceBlur = v; break;
-        case 'transparency': surfaceTransparency = v; break;
-        case 'reflection': surfaceReflection = v; break;
-        case 'border': surfaceBorder = v; break;
+        case 'blur':
+          surfaceBlur = v;
+          break;
+        case 'transparency':
+          surfaceTransparency = v;
+          break;
+        case 'reflection':
+          surfaceReflection = v;
+          break;
+        case 'border':
+          surfaceBorder = v;
+          break;
       }
       await _prefs.setDouble('surface${_cap(property)}', v);
     }
@@ -216,59 +232,101 @@ class AppSettings extends ChangeNotifier {
   }
 
   Map<String, dynamic> toJson() => {
-        'themeMode': themeMode.name,
-        'animationsEnabled': animationsEnabled,
-        'reduceMotion': reduceMotion,
-        'pageTransitionMs': pageTransitionMs,
-        'indicatorTapMs': indicatorTapMs,
-        'buttonGlassEnabled': buttonGlassEnabled,
-        'buttonBlur': buttonBlur,
-        'buttonTransparency': buttonTransparency,
-        'buttonReflection': buttonReflection,
-        'buttonBorder': buttonBorder,
-        'surfaceGlassEnabled': surfaceGlassEnabled,
-        'surfaceBlur': surfaceBlur,
-        'surfaceTransparency': surfaceTransparency,
-        'surfaceReflection': surfaceReflection,
-        'surfaceBorder': surfaceBorder,
-        'morningReminderEnabled': morningReminderEnabled,
-        'expenseReminderEnabled': expenseReminderEnabled,
-        'savingsReminderEnabled': savingsReminderEnabled,
-        'savingsReminderGoalId': savingsReminderGoalId,
-      };
+    'themeMode': themeMode.name,
+    'animationsEnabled': animationsEnabled,
+    'reduceMotion': reduceMotion,
+    'pageTransitionMs': pageTransitionMs,
+    'indicatorTapMs': indicatorTapMs,
+    'buttonGlassEnabled': buttonGlassEnabled,
+    'buttonBlur': buttonBlur,
+    'buttonTransparency': buttonTransparency,
+    'buttonReflection': buttonReflection,
+    'buttonBorder': buttonBorder,
+    'surfaceGlassEnabled': surfaceGlassEnabled,
+    'surfaceBlur': surfaceBlur,
+    'surfaceTransparency': surfaceTransparency,
+    'surfaceReflection': surfaceReflection,
+    'surfaceBorder': surfaceBorder,
+    'morningReminderEnabled': morningReminderEnabled,
+    'expenseReminderEnabled': expenseReminderEnabled,
+    'savingsReminderEnabled': savingsReminderEnabled,
+    'savingsReminderGoalId': savingsReminderGoalId,
+  };
 
   Future<void> restoreFromJson(Map<String, dynamic>? json) async {
     if (json == null) return;
     await setBiometricEnabled(false);
     await setAppLockEnabled(false);
     final theme = json['themeMode']?.toString() ?? 'system';
-    await setThemeMode(theme == 'dark'
-        ? ThemeMode.dark
-        : theme == 'light'
-            ? ThemeMode.light
-            : ThemeMode.system);
+    await setThemeMode(
+      theme == 'dark'
+          ? ThemeMode.dark
+          : theme == 'light'
+          ? ThemeMode.light
+          : ThemeMode.system,
+    );
     for (final entry in json.entries) {
       switch (entry.key) {
-        case 'animationsEnabled': await setAnimationsEnabled(entry.value == true); break;
-        case 'reduceMotion': await setReduceMotion(entry.value == true); break;
-        case 'pageTransitionMs': await setPageTransitionMs((entry.value as num).toInt()); break;
-        case 'indicatorTapMs': await setIndicatorTapMs((entry.value as num).toInt()); break;
-        case 'buttonGlassEnabled': await setGlassEnabled('button', entry.value == true); break;
-        case 'surfaceGlassEnabled': await setGlassEnabled('surface', entry.value == true); break;
-        case 'buttonBlur': await updateGlass('button', 'blur', entry.value as num); break;
-        case 'buttonTransparency': await updateGlass('button', 'transparency', entry.value as num); break;
-        case 'buttonReflection': await updateGlass('button', 'reflection', entry.value as num); break;
-        case 'buttonBorder': await updateGlass('button', 'border', entry.value as num); break;
-        case 'surfaceBlur': await updateGlass('surface', 'blur', entry.value as num); break;
-        case 'surfaceTransparency': await updateGlass('surface', 'transparency', entry.value as num); break;
-        case 'surfaceReflection': await updateGlass('surface', 'reflection', entry.value as num); break;
-        case 'surfaceBorder': await updateGlass('surface', 'border', entry.value as num); break;
-        case 'appLockEnabled': await setAppLockEnabled(entry.value == true); break;
-        case 'biometricEnabled': await setBiometricEnabled(entry.value == true); break;
-        case 'morningReminderEnabled': await setReminderEnabled('morning', entry.value == true); break;
-        case 'expenseReminderEnabled': await setReminderEnabled('expense', entry.value == true); break;
-        case 'savingsReminderEnabled': await setReminderEnabled('savings', entry.value == true); break;
-        case 'savingsReminderGoalId': await setSavingsReminderGoalId((entry.value as num?)?.toInt()); break;
+        case 'animationsEnabled':
+          await setAnimationsEnabled(entry.value == true);
+          break;
+        case 'reduceMotion':
+          await setReduceMotion(entry.value == true);
+          break;
+        case 'pageTransitionMs':
+          await setPageTransitionMs((entry.value as num).toInt());
+          break;
+        case 'indicatorTapMs':
+          await setIndicatorTapMs((entry.value as num).toInt());
+          break;
+        case 'buttonGlassEnabled':
+          await setGlassEnabled('button', entry.value == true);
+          break;
+        case 'surfaceGlassEnabled':
+          await setGlassEnabled('surface', entry.value == true);
+          break;
+        case 'buttonBlur':
+          await updateGlass('button', 'blur', entry.value as num);
+          break;
+        case 'buttonTransparency':
+          await updateGlass('button', 'transparency', entry.value as num);
+          break;
+        case 'buttonReflection':
+          await updateGlass('button', 'reflection', entry.value as num);
+          break;
+        case 'buttonBorder':
+          await updateGlass('button', 'border', entry.value as num);
+          break;
+        case 'surfaceBlur':
+          await updateGlass('surface', 'blur', entry.value as num);
+          break;
+        case 'surfaceTransparency':
+          await updateGlass('surface', 'transparency', entry.value as num);
+          break;
+        case 'surfaceReflection':
+          await updateGlass('surface', 'reflection', entry.value as num);
+          break;
+        case 'surfaceBorder':
+          await updateGlass('surface', 'border', entry.value as num);
+          break;
+        case 'appLockEnabled':
+          await setAppLockEnabled(entry.value == true);
+          break;
+        case 'biometricEnabled':
+          await setBiometricEnabled(entry.value == true);
+          break;
+        case 'morningReminderEnabled':
+          await setReminderEnabled('morning', entry.value == true);
+          break;
+        case 'expenseReminderEnabled':
+          await setReminderEnabled('expense', entry.value == true);
+          break;
+        case 'savingsReminderEnabled':
+          await setReminderEnabled('savings', entry.value == true);
+          break;
+        case 'savingsReminderGoalId':
+          await setSavingsReminderGoalId((entry.value as num?)?.toInt());
+          break;
       }
     }
   }
